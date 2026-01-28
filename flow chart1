@@ -1,0 +1,34 @@
+graph TD
+    Start((开始)) --> Identify[确定当前通知机制接口:<br/>1. 新消息 2. 消息列表 3. 已读]
+
+    subgraph Old_Arch [旧版架构: 数据库驱动]
+        DB_In[(数据库)]
+        API1_Old[新消息接口] --- DB_In
+        API2_Old[消息列表接口] --- DB_In
+        API3_Old[已读接口] --- DB_In
+    end
+
+    Identify --> Old_Arch
+    Old_Arch --> Decision{决策点: 是否转向管理端?}
+
+    Decision -- 是 --> New_Arch
+
+    subgraph New_Arch [新版架构: 管理端驱动]
+        CMS[管理端系统/CMS]
+        API1_New[新消息接口] -- 拉取最新单条 -- CMS
+        API2_New[消息列表接口] -- 拉取配置列表 -- CMS
+        
+        API3_Keep[已读状态接口] -- 保持原样 -- DB_New[(数据库)]
+        
+        style API3_Keep stroke-dasharray: 5 5
+        note[注: 已读状态由于后端限制<br/>本期暂不做改动]
+    end
+
+    New_Arch --> End((结束))
+
+    %% 样式美化
+    style Start fill:#f9f,stroke:#333
+    style End fill:#f9f,stroke:#333
+    style Decision fill:#fff4dd,stroke:#d4a017
+    style CMS fill:#e1f5fe,stroke:#01579b
+    style DB_In fill:#eeeeee,stroke:#616161
